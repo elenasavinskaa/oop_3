@@ -1,17 +1,20 @@
+using System;
+using System.Windows.Forms;
+using Hotel_1.Forms;
+using Hotel_1.Infrastructure;
+
 namespace Hotel_1
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+
+            var provider = Container.Create();
+
+            Application.Run(new MainForm(provider));
         }
     }
 }
