@@ -15,6 +15,10 @@ namespace Hotel_1.Models
         public System.DateTime CheckOutDate { get; private set; }
         public decimal TotalSum { get; private set; }
 
+        private Stay()
+        {
+        }
+
         private Stay(int id, int guestId, int roomId, System.DateTime checkIn, System.DateTime checkOut, decimal sum)
         {
             StayId = id;

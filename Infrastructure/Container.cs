@@ -1,11 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using Hotel_1.Repositories;
+using Hotel_1.Data;
+using Serilog;
 
 namespace Hotel_1.Infrastructure
 {
@@ -15,10 +12,17 @@ namespace Hotel_1.Infrastructure
         {
             var services = new ServiceCollection();
 
-            services.AddSingleton<IRoomCategoryRepository, RoomCategoryRepository>();
-            services.AddSingleton<IRoomRepository, RoomRepository>();
-            services.AddSingleton<IGuestRepository, GuestRepository>();
-            services.AddSingleton<IStayRepository, StayRepository>();
+            services.AddDbContextFactory<HotelContext>(options =>
+                options.UseNpgsql(HotelContextFactory.ConnectionString));
+
+            services.AddLogging(logging =>
+                logging.AddSerilog(Log.Logger, dispose: false));
+
+            services.AddTransient<IRoomCategoryRepository, RoomCategoryRepository>();
+            services.AddTransient<IRoomRepository, RoomRepository>();
+            services.AddTransient<IGuestRepository, GuestRepository>();
+            services.AddTransient<IStayRepository, StayRepository>();
+            services.AddTransient<HotelTransaction>();
 
             return services.BuildServiceProvider();
         }

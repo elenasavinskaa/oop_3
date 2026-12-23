@@ -1,15 +1,36 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Hotel_1.Models;
+using Hotel_1.Data;
 
 namespace Hotel_1.Repositories
 {
     public class GuestRepository : IGuestRepository
     {
-        private List<Guest> items = new List<Guest>();
+        private readonly IDbContextFactory<HotelContext> factory;
+        private readonly ILogger<GuestRepository> logger;
+
+        public GuestRepository(
+            IDbContextFactory<HotelContext> factory,
+            ILogger<GuestRepository> logger)
+        {
+            this.factory = factory;
+            this.logger = logger;
+        }
 
         public List<Guest> GetAll()
         {
-            return items;
+            using var db = factory.CreateDbContext();
+
+            var guests = db.Guests.ToList();
+
+            logger.LogInformation(
+                "Получен список гостей. Количество: {Count}",
+                guests.Count);
+
+            return guests;
         }
 
         public bool Add(Guest item)
@@ -17,33 +38,91 @@ namespace Hotel_1.Repositories
             if (item == null)
                 return false;
 
-            if (items.Exists(x => x.GuestId == item.GuestId))
-                return false;
+            try
+            {
+                using var db = factory.CreateDbContext();
+                db.Guests.Add(item);
+                db.SaveChanges();
 
-            items.Add(item);
-            return true;
+                logger.LogInformation(
+                    "Добавлен гость с ID {Id}",
+                    item.GuestId);
+
+                return true;
+            }
+            catch (DbUpdateException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Ошибка при добавлении гостя");
+
+                return false;
+            }
         }
 
         public bool Update(Guest item)
         {
-            int index = items.FindIndex(x => x.GuestId == item.GuestId);
-
-            if (index == -1)
+            if (item == null)
                 return false;
 
-            items[index] = item;
-            return true;
+            try
+            {
+                using var db = factory.CreateDbContext();
+                db.Guests.Update(item);
+                db.SaveChanges();
+
+                logger.LogInformation(
+                    "Изменён гость с ID {Id}",
+                    item.GuestId);
+
+                return true;
+            }
+            catch (DbUpdateException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Ошибка при изменении гостя с ID {Id}",
+                    item.GuestId);
+
+                return false;
+            }
         }
 
         public bool Delete(int id)
         {
-            Guest item = items.Find(x => x.GuestId == id);
+            using var db = factory.CreateDbContext();
+
+            var item = db.Guests.Find(id);
 
             if (item == null)
-                return false;
+            {
+                logger.LogWarning(
+                    "Гость с ID {Id} не найден",
+                    id);
 
-            items.Remove(item);
-            return true;
+                return false;
+            }
+
+            try
+            {
+                db.Guests.Remove(item);
+                db.SaveChanges();
+
+                logger.LogInformation(
+                    "Удалён гость с ID {Id}",
+                    id);
+
+                return true;
+            }
+            catch (DbUpdateException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Ошибка при удалении гостя с ID {Id}",
+                    id);
+
+                return false;
+            }
         }
     }
 }

@@ -9,9 +9,14 @@ namespace Hotel_1.Models
     public class Guest
     {
         public int GuestId { get; private set; }
-        public string FullName { get; private set; }
-        public string PassportNumber { get; private set; }
-        public string Phone { get; private set; }
+        public string FullName { get; private set; } = string.Empty;
+        public string PassportNumber { get; private set; } = string.Empty;
+        public string Phone { get; private set; } = string.Empty;
+        public string Email { get; private set; } = string.Empty;
+
+        private Guest()
+        {
+        }
 
         private Guest(int id, string name, string passport, string phone)
         {

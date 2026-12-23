@@ -42,15 +42,14 @@ namespace Hotel_1.Forms
             floorBox.DropDownStyle = ComboBoxStyle.DropDownList;
             floorBox.Items.AddRange(new object[]
             {
-                "Первый",
-                "Второй",
-                "Третий",
-                "Четвёртый",
-                "Пятый"
+            "Первый",
+            "Второй",
+            "Третий",
+            "Четвёртый",
+            "Пятый"
             });
 
             Label amenitiesLabel = new Label();
-
             amenitiesLabel.Text = "Удобства:";
             amenitiesLabel.SetBounds(20, 140, 120, 25);
 
@@ -77,7 +76,7 @@ namespace Hotel_1.Forms
             if (item != null)
             {
                 numberBox.Text = item.RoomNumber;
-                floorBox.SelectedIndex = (int)item.Floor;
+                floorBox.SelectedIndex = (int)item.Floor - 1;
 
                 amenitiesBox.SetItemChecked(0,
                     item.Amenities.HasFlag(RoomAmenities.WiFi));
@@ -123,11 +122,12 @@ namespace Hotel_1.Forms
             try
             {
                 int newId = room == null ? id : room.RoomId;
+
                 Result = Room.Create(
                     newId,
                     numberBox.Text,
                     categoryId,
-                    (RoomFloor)floorBox.SelectedIndex,
+                    (RoomFloor)(floorBox.SelectedIndex + 1),
                     amenities);
 
                 DialogResult = DialogResult.OK;

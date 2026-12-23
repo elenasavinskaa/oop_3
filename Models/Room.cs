@@ -11,10 +11,14 @@ namespace Hotel_1.Models
     public class Room
     {
         public int RoomId { get; private set; }
-        public string RoomNumber { get; private set; }
+        public string RoomNumber { get; private set; } = string.Empty;
         public int CategoryId { get; private set; }
         public RoomFloor Floor { get; private set; }
         public RoomAmenities Amenities { get; private set; }
+
+        private Room()
+        {
+        }
 
         private Room(int id, string number, int categoryId, RoomFloor floor, RoomAmenities amenities)
         {
